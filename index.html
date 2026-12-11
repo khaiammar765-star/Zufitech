@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script>(function(){try{var t=localStorage.getItem('zt-theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <!-- Reserve the 3D layout only when the browser can really run it (WebGL, import maps, motion allowed, no data-saver). app.js/hero3d.js remove the flag if loading fails. -->
+  <script>(function(){try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(navigator.connection&&navigator.connection.saveData)return;if(!(window.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('importmap')))return;var c=document.createElement('canvas');var gl=c.getContext('webgl2')||c.getContext('webgl');if(!gl)return;var x=gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();d.classList.add('want-3d');}catch(e){}})();</script>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -74,9 +77,12 @@
     </div>
   </nav>
 
+  <!-- One fixed canvas: the 3D phone follows the hero slot, then the showroom slot -->
+  <canvas id="scene3d" aria-hidden="true"></canvas>
+
   <section class="hero">
     <div class="container hero-grid">
-      <div class="reveal is-visible">
+      <div class="hero-copy">
         <div class="hero-tag">Computer &amp; Phone Repair · Nilai</div>
         <h1>We Fix &amp; Sell<br /><em>Your Tech.</em></h1>
         <p class="hero-sub">ZufiTech is your one-stop shop in Nilai for repairing and buying desktops, PCs, laptops, phones, iPads, and tablets — fast turnaround, fair prices, and warranty on every job.</p>
@@ -84,176 +90,234 @@
           <a href="https://wa.me/60139293619" target="_blank" rel="noopener" class="btn btn-primary">Book a Repair</a>
           <a href="services.html" class="btn btn-ghost">View Services</a>
         </div>
+        <div class="hero-meta">
+          <div class="open-status" data-open-status></div>
+          <div class="scroll-hint"><i></i>Scroll to open a phone up</div>
+        </div>
       </div>
-      <div class="hero-visual reveal d1">
-        <img src="assets/photos/g1.jpg" alt="Phone repair in progress at ZufiTech Nilai" />
+      <div class="hero-visual" data-slot="hero">
+        <img src="assets/photos/g1.jpg" alt="Phone repair in progress at ZufiTech Nilai" fetchpriority="high" />
       </div>
     </div>
   </section>
 
-  <div class="stats-bar">
-    <div class="container stats-inner">
-      <div class="stat"><div class="stat-num"><span data-count="5" data-suffix=".0">5.0</span> <svg class="stat-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z"/></svg></div><div class="stat-label">Google Rating</div></div>
-      <div class="stat-divider"></div>
-      <div class="stat"><div class="stat-num">Same<span>-Day</span></div><div class="stat-label">Most Repairs</div></div>
-      <div class="stat-divider"></div>
-      <div class="stat"><div class="stat-num"><span data-count="6" data-suffix="mo">6mo</span></div><div class="stat-label">Warranty</div></div>
-      <div class="stat-divider"></div>
-      <div class="stat"><div class="stat-num">All<span>+</span></div><div class="stat-label">Brands &amp; Models</div></div>
-    </div>
-  </div>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-center reveal">
-        <div class="section-label">What We Do</div>
-        <h2 class="section-title">Repair &amp; Sales for Every Device</h2>
-        <p class="section-sub">From a cracked phone screen to a full PC build — bring it to ZufiTech in Nilai. Free diagnosis, clear quote before we start.</p>
-      </div>
-      <div class="services-grid">
-        <div class="service-card reveal d1">
-          <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <div class="service-name">Desktop &amp; PC Repair</div>
-          <p class="service-desc">No boot, slow performance, overheating, virus removal, upgrades and part replacement.</p>
-          <a href="services.html" class="service-link">Learn More →</a>
+  <!-- 3D showroom: pinned while you scroll; the phone comes apart layer by layer -->
+  <section class="stage" id="showroom" aria-labelledby="stageTitle">
+    <div class="stage-sticky">
+      <div class="stage-rail" aria-hidden="true"><i></i></div>
+      <div class="stage-inner">
+        <div class="stage-copy">
+          <div class="stage-eyebrow">Inside the repair</div>
+          <h2 class="stage-title" id="stageTitle">See exactly what we replace.</h2>
+          <p class="stage-sub">Scroll to take a phone apart. Every common repair has a clear starting price.</p>
+          <ol class="stage-steps">
+            <li class="stage-step" data-step="0">
+              <button class="stage-step-head" type="button"><span class="stage-num">01</span><span class="stage-name">Screen</span><span class="stage-price">From RM150</span></button>
+              <div class="stage-step-body"><div><p>Cracked glass, dead touch, lines or no display. We replace the screen and test the touch before you collect.</p></div></div>
+            </li>
+            <li class="stage-step" data-step="1">
+              <button class="stage-step-head" type="button"><span class="stage-num">02</span><span class="stage-name">Battery</span><span class="stage-price">From RM150</span></button>
+              <div class="stage-step-body"><div><p>Drains fast, shuts down early, or the back is starting to bulge. A new battery brings back a full day of use.</p></div></div>
+            </li>
+            <li class="stage-step" data-step="2">
+              <button class="stage-step-head" type="button"><span class="stage-num">03</span><span class="stage-name">Back glass</span><span class="stage-price">From RM100</span></button>
+              <div class="stage-step-body"><div><p>A cracked back panel, replaced cleanly so the phone looks and feels right again.</p></div></div>
+            </li>
+            <li class="stage-step" data-step="3">
+              <button class="stage-step-head" type="button"><span class="stage-num">04</span><span class="stage-name">Board and more</span><span class="stage-price">From RM100</span></button>
+              <div class="stage-step-body"><div><p>Charging port, water damage and board-level faults. We diagnose first and quote before any work starts.</p></div></div>
+            </li>
+          </ol>
+          <p class="stage-note"><span>Starting prices. Exact quote after a free diagnosis.</span><a href="services.html">See all services</a></p>
         </div>
-        <div class="service-card reveal d2">
-          <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="10" rx="1"/><path d="M2 19h20"/></svg></div>
-          <div class="service-name">Laptop Repair</div>
-          <p class="service-desc">Screen, keyboard, battery, hinge &amp; motherboard repair plus SSD/RAM upgrades.</p>
-          <a href="services.html" class="service-link">Learn More →</a>
-        </div>
-        <div class="service-card reveal d3">
-          <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-          <div class="service-name">Phone Repair</div>
-          <p class="service-desc">Cracked screens, batteries, charging ports, water damage — iPhone &amp; Android.</p>
-          <a href="services.html" class="service-link">Learn More →</a>
-        </div>
+        <div class="stage-slot" data-slot="stage"></div>
       </div>
-      <div class="section-center" style="margin-top:36px;">
-        <a href="services.html" class="btn btn-ghost">See All Services →</a>
-      </div>
+      <div class="stage-caption">Illustrative model</div>
     </div>
   </section>
 
-  <div class="devices-strip">
-    <div class="container">
-      <div class="devices-title">We Service &amp; Sell</div>
-      <div class="devices-pills">
-        <span class="device-pill">Desktop</span>
-        <span class="device-pill">PC</span>
-        <span class="device-pill">Laptop</span>
-        <span class="device-pill">Handphone</span>
-        <span class="device-pill">iPad</span>
-        <span class="device-pill">Tablet</span>
+  <div class="after-stage">
+    <div class="stats-bar">
+      <div class="container stats-inner">
+        <div class="stat"><div class="stat-num"><span data-count="5" data-suffix=".0">5.0</span> <svg class="stat-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 5.9 20.4l1.4-6.8L2.2 9l6.9-.7z"/></svg></div><div class="stat-label">Google Rating</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><div class="stat-num">Same<span>-Day</span></div><div class="stat-label">Most Repairs</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><div class="stat-num"><span data-count="6" data-suffix="mo">6mo</span></div><div class="stat-label">Warranty</div></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><div class="stat-num">All<span>+</span></div><div class="stat-label">Brands &amp; Models</div></div>
       </div>
     </div>
-  </div>
 
-  <section class="why-section">
-    <div class="container">
-      <div class="section-center reveal">
-        <div class="section-label">Why ZufiTech</div>
-        <h2 class="section-title">Trusted Repairs, Done Right</h2>
-        <p class="section-sub">We treat every device like our own — honest diagnosis, quality parts, and a warranty that backs our work.</p>
-      </div>
-      <div class="features-grid">
-        <div class="feature-item reveal d1">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
-          <div class="feature-title">Fast Turnaround</div>
-          <p class="feature-desc">Most phone and laptop repairs are done the same day — get your device back quickly.</p>
+    <!-- Shown only when the 3D showroom is not running (no WebGL, reduced motion, slow device) -->
+    <section class="section stage-fallback" aria-labelledby="priceTitle">
+      <div class="container">
+        <div class="section-center reveal">
+          <div class="section-label">Transparent Pricing</div>
+          <h2 class="section-title" id="priceTitle">Common Phone Repairs</h2>
+          <p class="section-sub">Starting prices. You always get a clear, final quote after a free diagnosis.</p>
         </div>
-        <div class="feature-item reveal d2">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9V4h7.5z"/><circle cx="8" cy="8" r="1.3"/></svg></div>
-          <div class="feature-title">Free Diagnosis</div>
-          <p class="feature-desc">We check the problem and give you a clear quote before any work begins. No surprises.</p>
-        </div>
-        <div class="feature-item reveal d3">
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V5.5z"/></svg></div>
-          <div class="feature-title">Warranty on Repairs</div>
-          <p class="feature-desc">Every repair is covered. If the same issue comes back, so do we — no extra charge.</p>
+        <div class="price-list">
+          <div class="price-row reveal"><span class="label">Screen replacement</span><span class="price">from RM150</span></div>
+          <div class="price-row reveal"><span class="label">Battery replacement</span><span class="price">from RM150</span></div>
+          <div class="price-row reveal"><span class="label">Back glass replacement</span><span class="price">from RM100</span></div>
+          <div class="price-row reveal"><span class="label">Board, charging port and other repairs</span><span class="price">from RM100</span></div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-center reveal">
-        <div class="section-label">Good to Know</div>
-        <h2 class="section-title">Frequently Asked Questions</h2>
-      </div>
-      <div class="faq" style="margin-top:40px;">
-        <details class="reveal">
-          <summary>How long does a repair take?</summary>
-          <p>Most phone screen and battery jobs, plus common laptop fixes, are done the same day. Bigger jobs like motherboard repair or ordered parts may take 1–3 days — we'll always tell you the timing up front.</p>
-        </details>
-        <details class="reveal">
-          <summary>Do you charge for diagnosis?</summary>
-          <p>No. We check the problem for free and give you a clear quote before we start. You only pay if you approve the repair.</p>
-        </details>
-        <details class="reveal">
-          <summary>Is there a warranty?</summary>
-          <p>Yes — every repair comes with a warranty. If the same issue comes back within the warranty period, we fix it again at no extra charge.</p>
-        </details>
-        <details class="reveal">
-          <summary>Which brands and devices do you handle?</summary>
-          <p>All major brands and models — desktops, custom PCs, laptops, Android phones, iPhones, iPads and tablets. If you're not sure, just WhatsApp us a photo.</p>
-        </details>
-        <details class="reveal">
-          <summary>Do I need an appointment?</summary>
-          <p>Walk-ins are welcome during opening hours — Mon–Thu 7:00pm–11:30pm, Fri 8:00pm–12:00am, Sat–Sun 12:00pm–1:00am. For a faster turnaround, WhatsApp us first so we can prepare.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <div class="cta-band">
-    <div class="container">
-      <h2>Got a Device That Needs Fixing?</h2>
-      <p>WhatsApp us a photo of the problem and we'll send you an estimate.</p>
-      <a href="https://wa.me/60139293619" target="_blank" rel="noopener" class="btn btn-primary" style="background:#25D366;">Chat on WhatsApp</a>
-    </div>
-  </div>
-
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-logo"><img src="assets/logo.png" class="footer-logo-img" alt="" />Zufi<span>Tech</span></div>
-          <p class="footer-tagline">Computer &amp; phone repair and sales in Nilai, Negeri Sembilan. Desktops, PCs, laptops, phones, iPads &amp; tablets — fixed and sold with care.</p>
-          <p class="footer-legal">ZufiTech System Enterprise<br />SSM 202603273361 (CT0170453-T)</p>
-          <div class="footer-social">
-            <a href="https://www.tiktok.com/@zufitech" target="_blank" rel="noopener" aria-label="ZufiTech on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l9-2v9"/><circle cx="6" cy="17" r="3"/><circle cx="15" cy="15" r="3"/></svg></a>
-            <a href="https://maps.app.goo.gl/PG9FfYiGetwgMJkE7" target="_blank" rel="noopener" aria-label="ZufiTech on Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5.5-8 11-8 11s-8-5.5-8-11a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.7"/></svg></a>
+    <section class="section">
+      <div class="container">
+        <div class="section-center reveal">
+          <div class="section-label">What We Do</div>
+          <h2 class="section-title">Repair &amp; Sales for Every Device</h2>
+          <p class="section-sub">From a cracked phone screen to a full PC build — bring it to ZufiTech in Nilai. Free diagnosis, clear quote before we start.</p>
+        </div>
+        <div class="services-grid">
+          <div class="service-card reveal d1">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <div class="service-name">Desktop &amp; PC Repair</div>
+            <p class="service-desc">No boot, slow performance, overheating, virus removal, upgrades and part replacement.</p>
+            <a href="services.html" class="service-link">Learn More →</a>
+          </div>
+          <div class="service-card reveal d2">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="10" rx="1"/><path d="M2 19h20"/></svg></div>
+            <div class="service-name">Laptop Repair</div>
+            <p class="service-desc">Screen, keyboard, battery, hinge &amp; motherboard repair plus SSD/RAM upgrades.</p>
+            <a href="services.html" class="service-link">Learn More →</a>
+          </div>
+          <div class="service-card reveal d3">
+            <div class="service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+            <div class="service-name">Phone Repair</div>
+            <p class="service-desc">Cracked screens, batteries, charging ports, water damage — iPhone &amp; Android.</p>
+            <a href="services.html" class="service-link">Learn More →</a>
           </div>
         </div>
-        <div class="footer-col">
-          <h4>Explore</h4>
-          <ul>
-            <li><a href="index.html">Home</a></li>
-            <li><a href="services.html">Services</a></li>
-            <li><a href="reviews.html">Reviews</a></li>
-            <li><a href="suppliers.html">Suppliers</a></li>
-            <li><a href="about.html">About Us</a></li>
-            <li><a href="contact.html">Contact</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Contact</h4>
-          <ul>
-            <li><a href="https://wa.me/60139293619" target="_blank" rel="noopener">WhatsApp Us</a></li>
-            <li><a href="tel:+60139293619">+60 13-929 3619</a></li>
-            <li><a href="mailto:zufitech7@gmail.com">zufitech7@gmail.com</a></li>
-            <li>No 51, Jalan Indah 20,<br />Taman Desa Indah,<br />71800 Nilai, N. Sembilan</li>
-          </ul>
+        <div class="section-center" style="margin-top:36px;">
+          <a href="services.html" class="btn btn-ghost">See All Services →</a>
         </div>
       </div>
-      <div class="footer-bottom">
-        <p>© 2026 ZufiTech System Enterprise (SSM 202603273361). All rights reserved.</p>
+    </section>
+
+    <div class="devices-strip">
+      <div class="container">
+        <div class="devices-title">We Service &amp; Sell</div>
+        <div class="devices-pills">
+          <span class="device-pill">Desktop</span>
+          <span class="device-pill">PC</span>
+          <span class="device-pill">Laptop</span>
+          <span class="device-pill">Handphone</span>
+          <span class="device-pill">iPad</span>
+          <span class="device-pill">Tablet</span>
+        </div>
       </div>
     </div>
-  </footer>
+
+    <section class="why-section">
+      <div class="container">
+        <div class="section-center reveal">
+          <div class="section-label">Why ZufiTech</div>
+          <h2 class="section-title">Trusted Repairs, Done Right</h2>
+          <p class="section-sub">We treat every device like our own — honest diagnosis, quality parts, and a warranty that backs our work.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-item reveal d1">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+            <div class="feature-title">Fast Turnaround</div>
+            <p class="feature-desc">Most phone and laptop repairs are done the same day — get your device back quickly.</p>
+          </div>
+          <div class="feature-item reveal d2">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12.5l-8 8-9-9V4h7.5z"/><circle cx="8" cy="8" r="1.3"/></svg></div>
+            <div class="feature-title">Free Diagnosis</div>
+            <p class="feature-desc">We check the problem and give you a clear quote before any work begins. No surprises.</p>
+          </div>
+          <div class="feature-item reveal d3">
+            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V5.5z"/></svg></div>
+            <div class="feature-title">Warranty on Repairs</div>
+            <p class="feature-desc">Every repair is covered. If the same issue comes back, so do we — no extra charge.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-center reveal">
+          <div class="section-label">Good to Know</div>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+        </div>
+        <div class="faq" style="margin-top:40px;">
+          <details class="reveal">
+            <summary>How long does a repair take?</summary>
+            <p>Most phone screen and battery jobs, plus common laptop fixes, are done the same day. Bigger jobs like motherboard repair or ordered parts may take 1–3 days — we'll always tell you the timing up front.</p>
+          </details>
+          <details class="reveal">
+            <summary>Do you charge for diagnosis?</summary>
+            <p>No. We check the problem for free and give you a clear quote before we start. You only pay if you approve the repair.</p>
+          </details>
+          <details class="reveal">
+            <summary>Is there a warranty?</summary>
+            <p>Yes — every repair comes with a warranty. If the same issue comes back within the warranty period, we fix it again at no extra charge.</p>
+          </details>
+          <details class="reveal">
+            <summary>Which brands and devices do you handle?</summary>
+            <p>All major brands and models — desktops, custom PCs, laptops, Android phones, iPhones, iPads and tablets. If you're not sure, just WhatsApp us a photo.</p>
+          </details>
+          <details class="reveal">
+            <summary>Do I need an appointment?</summary>
+            <p>Walk-ins are welcome during opening hours — Mon–Thu 7:00pm–11:30pm, Fri 8:00pm–12:00am, Sat–Sun 12:00pm–1:00am. For a faster turnaround, WhatsApp us first so we can prepare.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <div class="cta-band">
+      <div class="container">
+        <h2>Got a Device That Needs Fixing?</h2>
+        <p>WhatsApp us a photo of the problem and we'll send you an estimate.</p>
+        <a href="https://wa.me/60139293619" target="_blank" rel="noopener" class="btn btn-primary" style="background:#25D366;">Chat on WhatsApp</a>
+      </div>
+    </div>
+
+    <footer>
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-logo"><img src="assets/logo.png" class="footer-logo-img" alt="" />Zufi<span>Tech</span></div>
+            <p class="footer-tagline">Computer &amp; phone repair and sales in Nilai, Negeri Sembilan. Desktops, PCs, laptops, phones, iPads &amp; tablets — fixed and sold with care.</p>
+            <p class="footer-legal">ZufiTech System Enterprise<br />SSM 202603273361 (CT0170453-T)</p>
+            <div class="footer-social">
+              <a href="https://www.tiktok.com/@zufitech" target="_blank" rel="noopener" aria-label="ZufiTech on TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l9-2v9"/><circle cx="6" cy="17" r="3"/><circle cx="15" cy="15" r="3"/></svg></a>
+              <a href="https://maps.app.goo.gl/PG9FfYiGetwgMJkE7" target="_blank" rel="noopener" aria-label="ZufiTech on Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5.5-8 11-8 11s-8-5.5-8-11a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="2.7"/></svg></a>
+            </div>
+          </div>
+          <div class="footer-col">
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="services.html">Services</a></li>
+              <li><a href="reviews.html">Reviews</a></li>
+              <li><a href="suppliers.html">Suppliers</a></li>
+              <li><a href="about.html">About Us</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h4>Contact</h4>
+            <ul>
+              <li><a href="https://wa.me/60139293619" target="_blank" rel="noopener">WhatsApp Us</a></li>
+              <li><a href="tel:+60139293619">+60 13-929 3619</a></li>
+              <li><a href="mailto:zufitech7@gmail.com">zufitech7@gmail.com</a></li>
+              <li>No 51, Jalan Indah 20,<br />Taman Desa Indah,<br />71800 Nilai, N. Sembilan</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2026 ZufiTech System Enterprise (SSM 202603273361). All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
 
   <a href="https://wa.me/60139293619" target="_blank" rel="noopener" class="wa-float" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.9 7L3.5 20l1.6-4.9a8 8 0 1 1 15.4-3.6z"/></svg></a>
   <script src="app.js"></script>
