@@ -16,6 +16,7 @@
    ============================================================ */
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.js'; // the models are meshopt-compressed (gltfpack)
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 // same release as this file (app.js loads it as hero3d.js?v=...), so the shared helpers are never an older copy
 const { idleSlot, TEX_KEYS, nearestFirst, mergeByMaterial, makeGovernor } = await import('./zt3d-shared.js' + new URL(import.meta.url).search);
@@ -33,7 +34,9 @@ const FORCE = /[?&]3d=force/.test(location.search); // testing aid: never auto-d
 // every frame. A matching opaque finish looks the same at this size and halves the work. ?glass=real keeps it.
 const REAL_GLASS = /[?&]glass=real/.test(location.search);
 const GOV_TEST = /[?&]gov\b/.test(location.search); // testing aid: keep the frame-rate control on with 3d=force
-const MODEL_URL = 'assets/models/iphone12/scene.gltf';
+// Compressed with gltfpack 1.3 (meshopt; part and material names kept; positions and UVs left as floats):
+// 15 MB -> 3.4 MB. Originals are in git history before this change.
+const MODEL_URL = 'assets/models/iphone12/model.gltf';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -564,7 +567,7 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('c
 // Getting the model ready is done in small pieces, each in a moment the browser is idle and the visitor
 // is not scrolling, so loading never freezes the page: shaders compile in the background, and textures
 // go to the GPU one at a time (all at once they blocked the page for ~0.4 s).
-new GLTFLoader().load(MODEL_URL, async (gltf) => {
+new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL_URL, async (gltf) => {
   try {
     await idleSlot();
     prepModel(gltf);

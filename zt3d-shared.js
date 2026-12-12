@@ -27,14 +27,21 @@ export function nearestFirst(renderer) {
   renderer.setOpaqueSort((a, b) => (a.groupOrder - b.groupOrder) || (a.renderOrder - b.renderOrder) || (a.z - b.z) || (a.id - b.id));
 }
 
-// Plain float copy of an attribute (de-interleaved), so geometries can be transformed and merged safely.
+// Plain float copy of an attribute (de-interleaved, de-quantized), so geometries can be transformed and merged
+// safely. The compressed models store some attributes as packed integers; getX/Y/Z/W read those back as
+// ordinary numbers for both plain and interleaved attributes (this three.js version has no getComponent on
+// interleaved ones).
+const GETTERS = ['getX', 'getY', 'getZ', 'getW'];
 function plainAttr(a) {
   const n = a.count, s = a.itemSize;
   if (!a.isInterleavedBufferAttribute && !a.normalized && a.array instanceof Float32Array && a.array.length === n * s) {
     return new THREE.BufferAttribute(a.array.slice(), s);
   }
   const out = new Float32Array(n * s);
-  for (let i = 0; i < n; i++) for (let k = 0; k < s; k++) out[i * s + k] = a.getComponent(i, k);
+  for (let k = 0; k < s; k++) {
+    const get = a[GETTERS[k]];
+    for (let i = 0; i < n; i++) out[i * s + k] = get.call(a, i);
+  }
   return new THREE.BufferAttribute(out, s);
 }
 

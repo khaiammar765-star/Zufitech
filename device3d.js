@@ -13,6 +13,7 @@
    ============================================================ */
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.js'; // the models are meshopt-compressed (gltfpack)
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 // same release as this file (app.js loads it as device3d.js?v=...), so the shared helpers are never an older copy
 const { idleSlot, TEX_KEYS, nearestFirst, mergeByMaterial, makeGovernor } = await import('./zt3d-shared.js' + new URL(import.meta.url).search);
@@ -107,7 +108,7 @@ function canvasTexture(w, h, draw) {
 // update() returns true while a part is still moving, so the section knows it must keep drawing.
 const MODELS = {
   laptop: {
-    url: 'assets/models/laptop/scene.gltf',
+    url: 'assets/models/laptop/model.gltf',
     chapters: 3,
     intro: 0.14,
     size: 3.3,
@@ -179,7 +180,7 @@ const MODELS = {
   },
 
   pc: {
-    url: 'assets/models/pc/scene.gltf',
+    url: 'assets/models/pc/model.gltf',
     chapters: 4,
     intro: 0.16,
     size: 3.3,
@@ -316,7 +317,7 @@ function runSection(section, cfg) {
   const slot = () => idleSlot(onScreen ? 120 : 1500);
   async function load() {
     if (!renderer) { await slot(); if (!renderer) init(); }
-    const gltf = await new GLTFLoader().loadAsync(cfg.url);
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(cfg.url);
     await slot();
     const model = gltf.scene;
     ctrl = cfg.setup(model);
