@@ -14,7 +14,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { idleSlot, TEX_KEYS, nearestFirst, mergeByMaterial, makeGovernor } from './zt3d-shared.js';
+// same release as this file (app.js loads it as device3d.js?v=...), so the shared helpers are never an older copy
+const { idleSlot, TEX_KEYS, nearestFirst, mergeByMaterial, makeGovernor } = await import('./zt3d-shared.js' + new URL(import.meta.url).search);
 
 const root = document.documentElement;
 const FORCE = /[?&]3d=force/.test(location.search);

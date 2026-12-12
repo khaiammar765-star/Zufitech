@@ -120,7 +120,12 @@ h1,h2,h3,h4{color:var(--heading)}
 .stage-step-body p{color:#b9b6b0;font-size:15px;line-height:1.65;padding:8px 0 4px;max-width:430px}
 .stage-note{margin-top:20px;font-size:13px;color:#8f8c86;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
 .stage-note a{color:#fff;font-weight:600;border-bottom:1px solid var(--accent-2)}
-.stage-slot{height:82%;width:100%;pointer-events:none}
+.stage-slot{position:relative;height:82%;width:100%;pointer-events:none}
+/* While a 3D model downloads (it can take a while on slow connections) the slot shows a photo and a quiet label */
+.stage-photo{position:absolute;left:0;top:6%;width:100%;height:88%;object-fit:cover;border-radius:16px;opacity:.85;transition:opacity .7s ease}
+.stage-loading{position:absolute;left:50%;bottom:calc(6% + 16px);transform:translateX(-50%);padding:7px 14px;border-radius:999px;
+  background:rgba(8,8,10,.72);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#cfccc6;white-space:nowrap;transition:opacity .5s ease}
+.is-3d .stage-photo,.is-3d #showroom .stage-loading{opacity:0}
 .stage-caption{position:absolute;right:104px;bottom:30px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#77746e;z-index:2}
 .stage-rail{position:absolute;right:26px;top:22vh;bottom:22vh;width:2px;background:rgba(255,255,255,.12);z-index:2;border-radius:2px;overflow:hidden}
 .stage-rail i{display:block;width:100%;height:100%;background:var(--accent-2);transform-origin:top;transform:scaleY(var(--p,0))}
@@ -132,6 +137,8 @@ h1,h2,h3,h4{color:var(--heading)}
 .stage--device .stage-slot{position:relative;height:88%}
 .device-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease}
 .device-canvas.is-ready{opacity:1}
+.stage--device .stage-loading{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.device-canvas.is-ready~.stage-loading{opacity:0}
 .stage--flip .stage-inner{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .stage--flip .stage-copy{order:2}
 .stage--flip .stage-caption{right:auto;left:40px}

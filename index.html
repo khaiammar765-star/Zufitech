@@ -27,7 +27,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261213" />
 
   <script type="application/ld+json">
   {
@@ -131,7 +131,11 @@
           </ol>
           <p class="stage-note"><span>Starting prices. Exact quote after a free diagnosis.</span><a href="services.html">See all services</a></p>
         </div>
-        <div class="stage-slot" data-slot="stage"></div>
+        <div class="stage-slot" data-slot="stage">
+          <!-- shown until the 3D phone is ready (slow connections); the hero already loaded this photo -->
+          <img class="stage-photo" src="assets/photos/g1.jpg" alt="" loading="lazy" decoding="async" />
+          <span class="stage-loading" aria-hidden="true">Loading 3D view</span>
+        </div>
       </div>
       <div class="stage-caption">Illustrative model</div>
     </div>
@@ -175,7 +179,7 @@
             </ol>
             <p class="stage-note"><span>Free diagnosis. Clear quote before any work starts.</span><a href="services.html">See all services</a></p>
           </div>
-          <div class="stage-slot"><canvas class="device-canvas" aria-hidden="true"></canvas></div>
+          <div class="stage-slot"><canvas class="device-canvas" aria-hidden="true"></canvas><span class="stage-loading" aria-hidden="true">Loading 3D view</span></div>
         </div>
         <div class="stage-caption">Illustrative model</div>
       </div>
@@ -209,7 +213,7 @@
             </ol>
             <p class="stage-note"><span>Free diagnosis. Clear quote before any work starts.</span><a href="services.html">See all services</a></p>
           </div>
-          <div class="stage-slot"><canvas class="device-canvas" aria-hidden="true"></canvas></div>
+          <div class="stage-slot"><canvas class="device-canvas" aria-hidden="true"></canvas><span class="stage-loading" aria-hidden="true">Loading 3D view</span></div>
         </div>
         <div class="stage-caption">Illustrative model</div>
       </div>
@@ -389,6 +393,6 @@
   </div>
 
   <a href="https://wa.me/60139293619" target="_blank" rel="noopener" class="wa-float" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8 8 0 0 1-11.9 7L3.5 20l1.6-4.9a8 8 0 1 1 15.4-3.6z"/></svg></a>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261213"></script>
 </body>
 </html>

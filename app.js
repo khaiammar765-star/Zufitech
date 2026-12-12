@@ -9,6 +9,10 @@
   "use strict";
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The pages load this file as app.js?v=<release>. The 3D files are loaded with the same ?v=, so a
+  // visitor never gets a fresh page with code saved from an older release (bump v= in the pages to release).
+  var VER = "";
+  try { VER = new URL(document.currentScript.src).search; } catch (e) { /* old browser: no version */ }
 
   var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   var MOON_SVG = SVG_OPEN + '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -151,9 +155,9 @@
   function init3D() {
     if (!document.getElementById("scene3d") || !root.classList.contains("want-3d")) return;
     function go() {
-      import("./hero3d.js").then(function () {
+      import("./hero3d.js" + VER).then(function () {
         // laptop + PC teardown sections: only once the phone showroom runs; on failure just hide them
-        return import("./device3d.js").catch(function (err) {
+        return import("./device3d.js" + VER).catch(function (err) {
           if (window.console) console.warn("[3D] laptop/PC disabled:", err && err.message);
           root.classList.add("no-device3d");
         });
