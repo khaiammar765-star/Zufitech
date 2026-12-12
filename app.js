@@ -1,7 +1,7 @@
 /* ============================================================
    ZufiTech — site behaviour (v2)
-   Theme toggle, scroll progress + nav state, scroll-reveal,
-   count-up, mobile nav, card tilt/spotlight, open-now status,
+   Theme toggle, scroll-reveal,
+   count-up, mobile nav, open-now status,
    and the lazy loader for the 3D showroom (home page only).
    No dependencies. Runs on DOMContentLoaded.
    ============================================================ */
@@ -9,7 +9,6 @@
   "use strict";
   var root = document.documentElement;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   var MOON_SVG = SVG_OPEN + '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -29,40 +28,13 @@
     }
   }
 
-  // ---- Scroll progress bar + nav state ----
-  function initScrollUI() {
-    var nav = document.querySelector(".site-nav");
-    var bar = null;
-    if (!reduce) {
-      bar = document.createElement("div");
-      bar.className = "scroll-progress";
-      bar.setAttribute("aria-hidden", "true");
-      document.body.insertBefore(bar, document.body.firstChild);
-    }
-    var ticking = false;
-    function apply() {
-      ticking = false;
-      var y = window.scrollY || window.pageYOffset;
-      if (nav) nav.classList.toggle("is-scrolled", y > 8);
-      if (bar) {
-        var max = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, y / max) : 0).toFixed(4) + ")";
-      }
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(apply); }
-    }, { passive: true });
-    window.addEventListener("resize", apply);
-    apply();
-  }
-
   // ---- Reveal on scroll ----
-  // After the entrance finishes, the reveal classes are removed so the card
-  // tilt (which also uses transform) is not blocked by them.
+  // After the entrance finishes, the reveal classes are removed so they never
+  // hold a transform on the element.
   function settle(el) {
     setTimeout(function () {
       el.classList.remove("reveal", "d1", "d2", "d3", "is-visible");
-    }, 1000);
+    }, 1300); // after the longest reveal (0.9s + 0.24s delay), so it never cuts one short
   }
   function initReveal() {
     var els = document.querySelectorAll(".reveal");
@@ -119,32 +91,13 @@
     }
   }
 
-  // ---- Card tilt + spotlight (mouse devices only) ----
-  function initTilt() {
-    if (reduce || !finePointer) return;
-    var sel = ".service-card,.feature-item,.review-card,.dealer-card,.step-item,.supplier-card,.price-row";
-    document.querySelectorAll(sel).forEach(function (el) {
-      el.addEventListener("pointermove", function (e) {
-        var r = el.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width;
-        var py = (e.clientY - r.top) / r.height;
-        el.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
-        el.style.setProperty("--my", (py * 100).toFixed(1) + "%");
-        el.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
-        el.style.setProperty("--ry", ((px - 0.5) * 9).toFixed(2) + "deg");
-      });
-      el.addEventListener("pointerleave", function () {
-        el.style.setProperty("--rx", "0deg");
-        el.style.setProperty("--ry", "0deg");
-      });
-    });
-  }
-
   // ---- Opening hours (shop time, Asia/Kuala_Lumpur) ----
   // Minutes from midnight; a close time above 1440 runs past midnight.
-  // 0=Sun ... 6=Sat. Mon-Thu 7:00pm-11:30pm, Fri 8:00pm-12:00am, Sat-Sun 12:00pm-1:00am.
-  var HOURS = { 0: [720, 1500], 1: [1140, 1410], 2: [1140, 1410], 3: [1140, 1410], 4: [1140, 1410], 5: [1200, 1440], 6: [720, 1500] };
+  // 0=Sun ... 6=Sat; null = closed all day. Matches the Google Business Profile:
+  // Sun 10:00am-10:30pm, Mon 12:30am-1:30am, Tue-Thu 7:00pm-11:30pm, Fri closed, Sat 10:00am-11:30pm.
+  var HOURS = { 0: [600, 1350], 1: [30, 90], 2: [1140, 1410], 3: [1140, 1410], 4: [1140, 1410], 5: null, 6: [600, 1410] };
   var DAY_INDEX = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  var DAY_NAME = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   function fmtTime(mins) {
     var h = Math.floor(mins / 60) % 24, m = mins % 60;
     var suffix = h >= 12 ? "pm" : "am";
@@ -163,16 +116,19 @@
     var n = shopNow(date || new Date());
     var today = HOURS[n.day];
     var prev = HOURS[(n.day + 6) % 7];
-    if (n.t >= today[0] && n.t < today[1]) {
+    if (today && n.t >= today[0] && n.t < today[1]) {
       return { open: true, text: "Open now · closes " + fmtTime(today[1]) };
     }
-    if (prev[1] > 1440 && n.t < prev[1] - 1440) {
+    if (prev && prev[1] > 1440 && n.t < prev[1] - 1440) {
       return { open: true, text: "Open now · closes " + fmtTime(prev[1]) };
     }
-    if (n.t < today[0]) {
-      return { open: false, text: "Closed · opens today " + fmtTime(today[0]) };
+    for (var k = 0; k < 8; k++) { // next opening, skipping closed days
+      var d = (n.day + k) % 7, h = HOURS[d];
+      if (!h || (k === 0 && n.t >= h[0])) continue;
+      var when = k === 0 ? "today" : k === 1 ? "tomorrow" : DAY_NAME[d];
+      return { open: false, text: "Closed · opens " + when + " " + fmtTime(h[0]) };
     }
-    return { open: false, text: "Closed · opens tomorrow " + fmtTime(HOURS[(n.day + 1) % 7][0]) };
+    return { open: false, text: "Closed" };
   }
   function initOpenStatus() {
     var els = document.querySelectorAll("[data-open-status]");
@@ -195,7 +151,13 @@
   function init3D() {
     if (!document.getElementById("scene3d") || !root.classList.contains("want-3d")) return;
     function go() {
-      import("./hero3d.js").catch(function (err) {
+      import("./hero3d.js").then(function () {
+        // laptop + PC teardown sections: only once the phone showroom runs; on failure just hide them
+        return import("./device3d.js").catch(function (err) {
+          if (window.console) console.warn("[3D] laptop/PC disabled:", err && err.message);
+          root.classList.add("no-device3d");
+        });
+      }).catch(function (err) {
         if (window.console) console.warn("[3D] disabled:", err && err.message);
         root.classList.remove("want-3d", "is-3d");
       });
@@ -211,7 +173,6 @@
       setTheme(currentTheme() === "dark" ? "light" : "dark");
     });
     initNav();
-    initScrollUI();
     initOpenStatus();
 
     if (reduce) {
@@ -222,7 +183,6 @@
     } else {
       initReveal();
       initCount();
-      initTilt();
       init3D();
     }
   });

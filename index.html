@@ -42,7 +42,7 @@
     "description": "One-stop computer & phone shop in Nilai. We repair and sell desktops, PCs, laptops, phones, iPads and tablets.",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "No 51, Jalan Indah 20, Taman Desa Indah",
+      "streetAddress": "PT 10006G, Phase 2A, Jalan BBN 1/3D, Putra Point",
       "addressLocality": "Nilai",
       "addressRegion": "Negeri Sembilan",
       "postalCode": "71800",
@@ -50,9 +50,10 @@
     },
     "areaServed": { "@type": "City", "name": "Nilai" },
     "openingHoursSpecification": [
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday"], "opens": "19:00", "closes": "23:30" },
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "20:00", "closes": "00:00" },
-      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday","Sunday"], "opens": "12:00", "closes": "01:00" }
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Monday", "opens": "00:30", "closes": "01:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday","Wednesday","Thursday"], "opens": "19:00", "closes": "23:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "23:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Sunday", "opens": "10:00", "closes": "22:30" }
     ]
   }
   </script>
@@ -148,6 +149,71 @@
         <div class="stat"><div class="stat-num">All<span>+</span></div><div class="stat-label">Brands &amp; Models</div></div>
       </div>
     </div>
+
+    <!-- Laptop + PC 3D sections (desktop only, loaded on approach by device3d.js) -->
+    <section class="stage stage--device" id="laptop3d" data-device3d="laptop" aria-labelledby="laptopTitle">
+      <div class="stage-sticky">
+        <div class="stage-rail" aria-hidden="true"><i></i></div>
+        <div class="stage-inner">
+          <div class="stage-copy">
+            <div class="stage-eyebrow">Laptop repair</div>
+            <h2 class="stage-title" id="laptopTitle">Open it up, fix it right.</h2>
+            <p class="stage-sub">Scroll to open the laptop. We repair every part you touch every day.</p>
+            <ol class="stage-steps">
+              <li class="stage-step" data-step="0">
+                <button class="stage-step-head" type="button"><span class="stage-num">01</span><span class="stage-name">Screen &amp; hinge</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>Cracked, flickering or dark display, or a hinge that has gone loose. We replace the panel and test it before you collect.</p></div></div>
+              </li>
+              <li class="stage-step" data-step="1">
+                <button class="stage-step-head" type="button"><span class="stage-num">02</span><span class="stage-name">Keyboard</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>Dead, sticky or spilled-on keys. A replacement keyboard, fitted and tested key by key.</p></div></div>
+              </li>
+              <li class="stage-step" data-step="2">
+                <button class="stage-step-head" type="button"><span class="stage-num">03</span><span class="stage-name">Battery, SSD &amp; RAM</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>A battery that won't hold charge, or a slow machine. New battery, or an SSD and RAM upgrade for a faster laptop.</p></div></div>
+              </li>
+            </ol>
+            <p class="stage-note"><span>Free diagnosis. Clear quote before any work starts.</span><a href="services.html">See all services</a></p>
+          </div>
+          <div class="stage-slot"><canvas class="device-canvas" aria-hidden="true"></canvas></div>
+        </div>
+        <div class="stage-caption">Illustrative model</div>
+      </div>
+    </section>
+
+    <section class="stage stage--device stage--flip" id="pc3d" data-device3d="pc" aria-labelledby="pcTitle">
+      <div class="stage-sticky">
+        <div class="stage-rail" aria-hidden="true"><i></i></div>
+        <div class="stage-inner">
+          <div class="stage-copy">
+            <div class="stage-eyebrow">Desktop &amp; PC</div>
+            <h2 class="stage-title" id="pcTitle">Every part, checked and replaced.</h2>
+            <p class="stage-sub">Scroll to take a PC apart, part by part.</p>
+            <ol class="stage-steps">
+              <li class="stage-step" data-step="0">
+                <button class="stage-step-head" type="button"><span class="stage-num">01</span><span class="stage-name">Graphics card</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>No display, artefacts or overheating. We test, clean or replace the card.</p></div></div>
+              </li>
+              <li class="stage-step" data-step="1">
+                <button class="stage-step-head" type="button"><span class="stage-num">02</span><span class="stage-name">Memory &amp; storage</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>RAM and SSD upgrades for faster boot and smoother multitasking, with your data moved across.</p></div></div>
+              </li>
+              <li class="stage-step" data-step="2">
+                <button class="stage-step-head" type="button"><span class="stage-num">03</span><span class="stage-name">Cooling</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>Loud fans, overheating or failed water cooling. Cleaned, re-pasted, repaired or replaced.</p></div></div>
+              </li>
+              <li class="stage-step" data-step="3">
+                <button class="stage-step-head" type="button"><span class="stage-num">04</span><span class="stage-name">Power supply</span><span class="stage-price">Free check</span></button>
+                <div class="stage-step-body"><div><p>A PC that won't turn on or shuts off under load. We test the power supply and replace it if needed.</p></div></div>
+              </li>
+            </ol>
+            <p class="stage-note"><span>Free diagnosis. Clear quote before any work starts.</span><a href="services.html">See all services</a></p>
+          </div>
+          <div class="stage-slot"><canvas class="device-canvas" aria-hidden="true"></canvas></div>
+        </div>
+        <div class="stage-caption">Illustrative model</div>
+      </div>
+    </section>
 
     <!-- Shown only when the 3D showroom is not running (no WebGL, reduced motion, slow device) -->
     <section class="section stage-fallback" aria-labelledby="priceTitle">
@@ -265,7 +331,7 @@
           </details>
           <details class="reveal">
             <summary>Do I need an appointment?</summary>
-            <p>Walk-ins are welcome during opening hours — Mon–Thu 7:00pm–11:30pm, Fri 8:00pm–12:00am, Sat–Sun 12:00pm–1:00am. For a faster turnaround, WhatsApp us first so we can prepare.</p>
+            <p>Walk-ins are welcome during opening hours — Sat 10:00am–11:30pm, Sun 10:00am–10:30pm, Mon 12:30am–1:30am, Tue–Thu 7:00pm–11:30pm. Closed on Friday. For a faster turnaround, WhatsApp us first so we can prepare.</p>
           </details>
         </div>
       </div>
@@ -308,12 +374,15 @@
               <li><a href="https://wa.me/60139293619" target="_blank" rel="noopener">WhatsApp Us</a></li>
               <li><a href="tel:+60139293619">+60 13-929 3619</a></li>
               <li><a href="mailto:zufitech7@gmail.com">zufitech7@gmail.com</a></li>
-              <li>No 51, Jalan Indah 20,<br />Taman Desa Indah,<br />71800 Nilai, N. Sembilan</li>
+              <li>PT 10006G, Phase 2A,<br />Jalan BBN 1/3D, Putra Point,<br />71800 Nilai, N. Sembilan</li>
             </ul>
           </div>
         </div>
         <div class="footer-bottom">
           <p>© 2026 ZufiTech System Enterprise (SSM 202603273361). All rights reserved.</p>
+          <p class="footer-credit">3D phone model based on <a href="https://sketchfab.com/3d-models/iphone-12-teardown-708eaa5d195544918e5f70b69eedcdfa" target="_blank" rel="noopener">“iPhone 12 Teardown”</a> by <a href="https://sketchfab.com/better_peter" target="_blank" rel="noopener">Peter_D</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (modified: screen and logo changed).
+            3D laptop model based on <a href="https://sketchfab.com/3d-models/gaming-laptop-4e72a2078b3c4a75a821ab09830693fe" target="_blank" rel="noopener">“Gaming Laptop”</a> by <a href="https://sketchfab.com/genoris2" target="_blank" rel="noopener">Blue Lantern</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (modified: logos removed, screen and finish changed).
+            3D PC model based on <a href="https://sketchfab.com/3d-models/dream-computer-setup-82f78bbaf2d34f01af854a52151dbf49" target="_blank" rel="noopener">“Dream Computer Setup”</a> by <a href="https://sketchfab.com/DanielCardonaArt" target="_blank" rel="noopener">Daniel Cardona</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (modified: logos removed).</p>
         </div>
       </div>
     </footer>
