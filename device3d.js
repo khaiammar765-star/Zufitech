@@ -6,7 +6,7 @@
    - assets/models/pc: "Dream Computer Setup" by Daniel Cardona. The glass comes off, then the
      graphics card, memory/storage, cooling and power supply each come out to the front.
    Brand marks on the models' textures were painted out when they were prepared for the site.
-   Loaded by app.js after the phone showroom (hero3d.js) started, desktops/laptops only.
+   Loaded by app.js after the phone showroom (hero3d.js) started, on phones too.
    Each section owns its canvas, loads its model when the visitor gets close, and only renders
    while something on it changes. If this file fails to load, app.js hides both sections
    (html.no-device3d); if one model fails, only its own section is hidden.
@@ -27,8 +27,9 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (dt, tau) => 1 - Math.exp(-dt / (tau * 1000));
 
-if (!FORCE && (matchMedia('(pointer: coarse)').matches || innerWidth < 768 || (navigator.deviceMemory || 8) < 4)) {
-  throw new Error('laptop/PC 3D skipped on this device');
+// same rule as the phone: low-memory devices skip it; slow ones fall back via the speed check in loop()
+if (!FORCE && (navigator.deviceMemory || 8) < 4) {
+  throw new Error('laptop/PC 3D skipped on this device (low memory)');
 }
 const sections = Array.from(document.querySelectorAll('[data-device3d]'));
 if (!sections.length) throw new Error('no device sections');
@@ -290,7 +291,8 @@ function runSection(section, cfg) {
       window.scrollTo({ top: top + (section.offsetHeight - innerHeight) * (cfg.intro + (k + 0.55) * CH_LEN), behavior: 'smooth' });
     });
   });
-  addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+  // mouse only: on a touch screen a tap or swipe would leave the model tilted toward the finger
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
   function init() {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });

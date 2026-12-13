@@ -10,7 +10,7 @@
    textures/geometry slimmed for the web.
    Each chapter slides the part it is about out of the stack and brings it
    to the front, like a real teardown (no see-through "x-ray" layers).
-   Loaded lazily by app.js on desktops/laptops only (the model is ~17 MB).
+   Loaded lazily by app.js, on phones too (the compressed model is ~2 MB, ~4 MB with textures).
    If anything fails, it removes the 3D classes and the page falls back to
    the static photo + price list.
    ============================================================ */
@@ -44,14 +44,15 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 // frame-rate independent easing factor: covers ~63% of the gap every `tau` seconds, at 60 or 144 Hz alike
 const damp = (dt, tau) => 1 - Math.exp(-dt / (tau * 1000));
 
-/* ---------- device gate: the real model is desktop/laptop only ---------- */
-const coarse = matchMedia('(pointer: coarse)').matches;
-const small = innerWidth < 768;
+/* ---------- device gate ---------- */
+// Phones and tablets get the 3D too since the models were compressed (about 4 MB for the phone with its
+// textures). Low-memory devices still get the photo, and the speed check below (perfTick) falls back to
+// the photo on any device too slow to keep up.
 const lowMem = (navigator.deviceMemory || 8) < 4;
-if (!FORCE && (coarse || small || lowMem)) {
+if (!FORCE && lowMem) {
   root.classList.remove('want-3d', 'is-3d');
   canvas.style.display = 'none';
-  throw new Error('3D model skipped on this device (phone/tablet or low memory)');
+  throw new Error('3D model skipped on this device (low memory)');
 }
 // 1.5x is sharp on retina screens at about half the pixel cost of 2x (the canvas covers the whole window)
 let dpr = Math.min(devicePixelRatio || 1, 1.5);
@@ -412,7 +413,8 @@ stepEls.forEach((el, k) => {
 
 /* ---------- pointer ---------- */
 let mx = 0, my = 0, mxs = 0, mys = 0;
-addEventListener('pointermove', (e) => { mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+// mouse only: on a touch screen a tap or swipe would leave the model tilted toward the finger
+addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth) * 2 - 1; my = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
 /* ---------- per-frame update ---------- */
 let curW = 0, curH = 0;
@@ -469,7 +471,9 @@ function update(ts, dt) {
 
   const A = slotTarget(hs, 1.25, 2.15, cw, ch);
   const narrow = ss.width / Math.max(1, ss.height) < 0.9;
-  const B = narrow ? slotTarget(ss, 2.75, 2.7, cw, ch) : slotTarget(ss, 2.85, 2.55, cw, ch);
+  // narrow (phone screens): a little smaller and nudged right, because the opened stack reaches further left
+  const B = narrow ? slotTarget({ left: ss.left + ss.width * 0.04, width: ss.width, top: ss.top, height: ss.height }, 3.0, 2.7, cw, ch)
+    : slotTarget(ss, 2.85, 2.55, cw, ch);
   const bob = Math.sin(t * 1.1) * 0.025 * (1 - w * 0.6);
   rig.position.set(lerp(A.x, B.x, w), lerp(A.y, B.y, w) + bob, 0);
   rig.scale.setScalar(lerp(A.s, B.s, w));
