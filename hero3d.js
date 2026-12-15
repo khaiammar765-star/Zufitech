@@ -45,15 +45,11 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 const damp = (dt, tau) => 1 - Math.exp(-dt / (tau * 1000));
 
 /* ---------- device gate ---------- */
-// Phones and tablets get the 3D too since the models were compressed (about 4 MB for the phone with its
-// textures). Low-memory devices still get the photo, and the speed check below (perfTick) falls back to
-// the photo on any device too slow to keep up.
-const lowMem = (navigator.deviceMemory || 8) < 4;
-if (!FORCE && lowMem) {
-  root.classList.remove('want-3d', 'is-3d');
-  canvas.style.display = 'none';
-  throw new Error('3D model skipped on this device (low memory)');
-}
+// The 3D runs on every device that asked for it. The want-3d check in the page <head> already skips
+// data-saver, browsers without WebGL and "reduce motion", which is all the gating we want. We no longer
+// turn the 3D off just because a phone reports low memory: the frame-rate governor below quietly drops
+// the resolution to keep it smooth instead, and only a device too slow even at the lowest resolution
+// (perfTick, well under ~10 fps) falls back to the static photo.
 // 1.5x is sharp on retina screens at about half the pixel cost of 2x (the canvas covers the whole window)
 let dpr = Math.min(devicePixelRatio || 1, 1.5);
 
@@ -532,7 +528,7 @@ function perfTick(dt) {
   if (pf.n >= 140) {
     const avg = pf.sum / 120;
     pf.n = 0; pf.sum = 0; pf.rounds++;
-    if (avg > 48) { fail('slow (' + avg.toFixed(0) + ' ms/frame)'); return; } // sharpness is govern()'s job
+    if (avg > 95) { fail('slow (' + avg.toFixed(0) + ' ms/frame)'); return; } // keeping sharpness smooth is govern()'s job; this only catches a device that can't manage ~10 fps at the lowest resolution
   }
 }
 // Steady frame rate over sharpness: if frames miss the display's beat the canvas draws fewer pixels.

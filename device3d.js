@@ -27,10 +27,9 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t *
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (dt, tau) => 1 - Math.exp(-dt / (tau * 1000));
 
-// same rule as the phone: low-memory devices skip it; slow ones fall back via the speed check in loop()
-if (!FORCE && (navigator.deviceMemory || 8) < 4) {
-  throw new Error('laptop/PC 3D skipped on this device (low memory)');
-}
+// Same rule as the phone: the 3D runs on every device that asked for it. We no longer skip low-memory
+// phones — the governor drops the resolution to stay smooth, and only a device too slow even at the
+// lowest resolution (the speed check in loop(), well under ~10 fps) falls back to the static section.
 const sections = Array.from(document.querySelectorAll('[data-device3d]'));
 if (!sections.length) throw new Error('no device sections');
 
@@ -461,7 +460,7 @@ function runSection(section, cfg) {
       if (pf.n >= 140) {
         const avg = pf.sum / 120;
         pf.n = 0; pf.sum = 0; pf.rounds++;
-        if (avg > 48) { fail('slow (' + avg.toFixed(0) + ' ms/frame)'); return; }
+        if (avg > 95) { fail('slow (' + avg.toFixed(0) + ' ms/frame)'); return; } // only a device under ~10 fps at the lowest resolution; the governor keeps everything else smooth
       }
     }
     govern(raw);
